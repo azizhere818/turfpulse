@@ -14,13 +14,169 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      bookings: {
+        Row: {
+          booking_date: string
+          created_at: string
+          customer_id: string
+          end_time: string
+          id: string
+          payment_status: string
+          pitch: string
+          qr_token_hash: string
+          start_time: string
+          status: string
+          total_amount: number
+          venue_id: string
+        }
+        Insert: {
+          booking_date: string
+          created_at?: string
+          customer_id: string
+          end_time: string
+          id?: string
+          payment_status?: string
+          pitch: string
+          qr_token_hash: string
+          start_time: string
+          status?: string
+          total_amount: number
+          venue_id: string
+        }
+        Update: {
+          booking_date?: string
+          created_at?: string
+          customer_id?: string
+          end_time?: string
+          id?: string
+          payment_status?: string
+          pitch?: string
+          qr_token_hash?: string
+          start_time?: string
+          status?: string
+          total_amount?: number
+          venue_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bookings_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bookings_venue_id_fkey"
+            columns: ["venue_id"]
+            isOneToOne: false
+            referencedRelation: "venues"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      customers: {
+        Row: {
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          phone_number: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          full_name: string
+          id?: string
+          phone_number: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          full_name?: string
+          id?: string
+          phone_number?: string
+        }
+        Relationships: []
+      }
+      venues: {
+        Row: {
+          address: string
+          close_hour: number
+          created_at: string
+          hourly_rate: number
+          id: string
+          name: string
+          open_hour: number
+          operating_hours: string
+          pitches: string[]
+        }
+        Insert: {
+          address: string
+          close_hour?: number
+          created_at?: string
+          hourly_rate: number
+          id?: string
+          name: string
+          open_hour?: number
+          operating_hours: string
+          pitches?: string[]
+        }
+        Update: {
+          address?: string
+          close_hour?: number
+          created_at?: string
+          hourly_rate?: number
+          id?: string
+          name?: string
+          open_hour?: number
+          operating_hours?: string
+          pitches?: string[]
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      create_booking: {
+        Args: {
+          _date: string
+          _duration: number
+          _email: string
+          _full_name: string
+          _phone: string
+          _pitch: string
+          _start_hour: number
+          _venue_id: string
+        }
+        Returns: string
+      }
+      get_booked_hours: {
+        Args: { _date: string; _pitch: string; _venue_id: string }
+        Returns: {
+          end_time: string
+          start_time: string
+        }[]
+      }
+      get_booking: {
+        Args: { _id: string }
+        Returns: {
+          booking_date: string
+          end_time: string
+          full_name: string
+          id: string
+          payment_status: string
+          phone_number: string
+          pitch: string
+          qr_token_hash: string
+          start_time: string
+          status: string
+          total_amount: number
+          venue_address: string
+          venue_name: string
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never
