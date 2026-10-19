@@ -1,0 +1,2 @@
+UPDATE public.venues SET close_hour = 23, operating_hours = '5:00 AM – 11:00 PM' WHERE close_hour = 24;
+ALTER TABLE public.venues ADD CONSTRAINT venues_hours_check CHECK (open_hour >= 0 AND close_hour <= 23 AND open_hour < close_hour);
