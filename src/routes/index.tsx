@@ -17,7 +17,7 @@ export const Route = createFileRoute("/")({
   ssr: false,
   loader: ({ context }) => context.queryClient.ensureQueryData(venuesQuery),
   component: Index,
-  errorComponent: ({ error }) => <p className="p-8 text-center text-destructive">{error.message}</p>,
+  errorComponent: ({ error }) => <p className="p-8 text-center text-destructive">{error instanceof Error ? error.message : String(error)}</p>,
   notFoundComponent: () => <p className="p-8 text-center">Not found.</p>,
 });
 

@@ -42,6 +42,8 @@ const schema = z.object({
   phone: z.string().trim().regex(/^\+?[0-9 ]{7,20}$/, "Enter a valid phone number"),
 });
 
+type Errs = { full_name?: string; email?: string; phone?: string; start?: string; form?: string };
+
 const todayISO = () => {
   const d = new Date();
   d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
@@ -61,7 +63,7 @@ function BookPage() {
   const [pitch, setPitch] = useState(venue?.pitches[0] ?? "");
   const [start, setStart] = useState<number | null>(null);
   const [duration, setDuration] = useState(1);
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<Errs>({});
   const [submitting, setSubmitting] = useState(false);
 
   const { data: booked = [] } = useQuery({
@@ -96,8 +98,8 @@ function BookPage() {
 
   const submit = async () => {
     const parsed = schema.safeParse(form);
-    const errs: Record<string, string> = {};
-    if (!parsed.success) parsed.error.issues.forEach((i) => (errs[String(i.path[0])] = i.message));
+    const errs: Errs = {};
+    if (!parsed.success) parsed.error.issues.forEach((i) => (errs[String(i.path[0]) as keyof Errs] = i.message));
     if (start === null) errs.start = "Pick a start time";
     else if (!rangeFree) errs.start = "Selected duration overlaps a booked slot";
     setErrors(errs);
@@ -249,7 +251,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-function Input({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
+function Input({ label, error, children }: { label: string; error?: string | undefined; children: React.ReactNode }) {
   return (
     <label className="block space-y-1.5">
       <span className="text-sm font-medium">{label}</span>
