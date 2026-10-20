@@ -15,6 +15,13 @@
       "when": 1792394894143,
       "tag": "0001_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1792456198617,
+      "tag": "0002_secure_venue_admin_portal",
+      "breakpoints": true
     }
   ]
 }
