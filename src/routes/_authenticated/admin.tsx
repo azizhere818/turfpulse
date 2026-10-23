@@ -20,15 +20,15 @@ type TabId = (typeof TABS)[number]['id'];
 export const Route = createFileRoute('/_authenticated/admin')({
   ssr: false,
   validateSearch: (search: Record<string, unknown>) => ({
-    tab: (search.tab === 'bookings' || search.tab === 'gate' ? search.tab : 'overview') as TabId,
-    q: typeof search.q === 'string' ? search.q : '',
-    page: Number.isInteger(Number(search.page)) && Number(search.page) > 0 ? Number(search.page) : 0,
+    tab: (search['tab'] === 'bookings' || search['tab'] === 'gate' ? search['tab'] : 'overview') as TabId,
+    q: typeof search['q'] === 'string' ? search['q'] : '',
+    page: Number.isInteger(Number(search['page'])) && Number(search['page']) > 0 ? Number(search['page']) : 0,
   }),
   head: () => pageHead('Owner dashboard — TurfPulse', 'Manage bookings, revenue and gate activity for your venues.', true),
   // Overview data primes the dashboard; failures surface through the tab's query, not the loader.
   loader: ({ context }) => context.queryClient.ensureQueryData(adminOverviewQuery).catch(() => undefined),
   component: AdminDashboard,
-  errorComponent: AdminError,
+  errorComponent: ({ error }) => <AdminError error={error instanceof Error ? error : new Error(String(error))} />,
 });
 
 function AdminDashboard() {
