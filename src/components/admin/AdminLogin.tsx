@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, ArrowRight, Eye, EyeOff, LockKeyhole, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Eye, EyeOff, LockKeyhole, ShieldCheck, UserPlus } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -47,7 +47,10 @@ export function AdminLogin() {
           <Button className="h-11 w-full" type="submit" disabled={busy}>{busy ? 'Signing in…' : 'Sign In to Dashboard'}<ArrowRight className="size-4"/></Button>
         </form>
       </div>
-      <Button asChild variant="ghost" className="mt-5 w-full text-muted-foreground"><Link to="/"><ArrowLeft className="size-4"/>Back to venues</Link></Button>
+      <div className="mt-5 flex gap-2">
+        <Button asChild variant="ghost" className="flex-1 text-muted-foreground"><Link to="/"><ArrowLeft className="size-4"/>Back to venues</Link></Button>
+        <Button asChild variant="ghost" className="flex-1 text-muted-foreground"><Link to="/admin/signup"><UserPlus className="size-4"/>Create account</Link></Button>
+      </div>
       <p className="mt-8 text-center text-xs text-muted-foreground">TurfPulse · Venue owner access</p>
     </div>
   </main>;

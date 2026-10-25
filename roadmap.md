@@ -3,4 +3,4 @@
 - [x] Email/password login, protected dashboard, and clean sign-out.
 - [x] Revenue analytics, booking management, and live gate activity.
 - [x] Run rule tests and verify the portal.
-- [ ] Provision owner access (requires the owner's account and venue assignments).
+- [x] Provision owner access — signup at /admin/signup auto-grants the admin role and all venues to the designated owner email on first signup.
