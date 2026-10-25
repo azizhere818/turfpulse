@@ -98,86 +98,6 @@ export type Database = {
         }
         Relationships: []
       }
-      gate_logs: {
-        Row: {
-          booking_id: string | null
-          id: string
-          scan_time: string
-          status: string
-          venue_id: string
-        }
-        Insert: {
-          booking_id?: string | null
-          id?: string
-          scan_time?: string
-          status: string
-          venue_id: string
-        }
-        Update: {
-          booking_id?: string | null
-          id?: string
-          scan_time?: string
-          status?: string
-          venue_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "gate_logs_booking_id_fkey"
-            columns: ["booking_id"]
-            isOneToOne: false
-            referencedRelation: "bookings"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "gate_logs_venue_id_fkey"
-            columns: ["venue_id"]
-            isOneToOne: false
-            referencedRelation: "venues"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      user_roles: {
-        Row: {
-          id: string
-          role: Database["public"]["Enums"]["app_role"]
-          user_id: string
-        }
-        Insert: {
-          id?: string
-          role: Database["public"]["Enums"]["app_role"]
-          user_id: string
-        }
-        Update: {
-          id?: string
-          role?: Database["public"]["Enums"]["app_role"]
-          user_id?: string
-        }
-        Relationships: []
-      }
-      venue_admins: {
-        Row: {
-          user_id: string
-          venue_id: string
-        }
-        Insert: {
-          user_id: string
-          venue_id: string
-        }
-        Update: {
-          user_id?: string
-          venue_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "venue_admins_venue_id_fkey"
-            columns: ["venue_id"]
-            isOneToOne: false
-            referencedRelation: "venues"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       venues: {
         Row: {
           address: string
@@ -219,11 +139,6 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      admin_overview: { Args: never; Returns: Json }
-      admin_set_booking_status: {
-        Args: { _id: string; _status: string }
-        Returns: undefined
-      }
       create_booking: {
         Args: {
           _date: string
@@ -262,17 +177,9 @@ export type Database = {
           venue_name: string
         }[]
       }
-      has_role: {
-        Args: {
-          _role: Database["public"]["Enums"]["app_role"]
-          _user_id: string
-        }
-        Returns: boolean
-      }
-      manages_venue: { Args: { _venue_id: string }; Returns: boolean }
     }
     Enums: {
-      app_role: "admin"
+      [_ in never]: never
     }
     CompositeTypes: {
       [_ in never]: never
@@ -399,8 +306,6 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {
-      app_role: ["admin"],
-    },
+    Enums: {},
   },
 } as const
