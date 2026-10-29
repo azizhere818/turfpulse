@@ -112,13 +112,8 @@ function AdminChrome() {
               key={t.to}
               to={t.to}
               activeOptions={t.exact ? { exact: true } : undefined}
-              className={({ isActive }) =>
-                `-mb-px border-b-2 px-3 py-2.5 whitespace-nowrap transition ${
-                  isActive
-                    ? "border-accent font-medium text-foreground"
-                    : "border-transparent text-muted-foreground hover:text-foreground"
-                }`
-              }
+              className="-mb-px border-b-2 border-transparent px-3 py-2.5 whitespace-nowrap text-muted-foreground transition hover:text-foreground"
+              activeProps={{ className: "border-accent font-medium text-foreground" }}
             >
               {t.label}
             </Link>
