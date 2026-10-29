@@ -1,4 +1,4 @@
-import { createFileRoute, Link, navigate, redirect } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { z } from "zod";
 import { Loader2 } from "lucide-react";
@@ -32,6 +32,7 @@ const field =
 
 function Login() {
   const { redirect } = Route.useSearch();
+  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
