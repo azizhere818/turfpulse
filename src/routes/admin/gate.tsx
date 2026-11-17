@@ -21,6 +21,8 @@ export const Route = createFileRoute("/admin/gate")({
       { name: "description", content: "Live gate scan log: granted and denied entry attempts." },
       { property: "og:title", content: "Gate Activity — TurfPass Admin" },
       { property: "og:description", content: "Live gate scan log: granted and denied entry attempts." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { name: "robots", content: "noindex" },
     ],
   }),

@@ -15,6 +15,8 @@ export const Route = createFileRoute("/confirmation")({
       { name: "description", content: "Your booking confirmation and venue entry QR pass." },
       { property: "og:title", content: "Your QR pass — TurfPass" },
       { property: "og:description", content: "Your booking confirmation and venue entry QR pass." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { name: "robots", content: "noindex" },
     ],
   }),

@@ -26,6 +26,8 @@ export const Route = createFileRoute("/admin/bookings")({
       { name: "description", content: "Search bookings and confirm or cancel them." },
       { property: "og:title", content: "Bookings Management — TurfPass Admin" },
       { property: "og:description", content: "Search bookings and confirm or cancel them." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { name: "robots", content: "noindex" },
     ],
   }),

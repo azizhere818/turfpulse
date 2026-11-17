@@ -11,6 +11,8 @@ export const Route = createFileRoute("/admin/signup")({
       { name: "description", content: "One-time setup for the TurfPass venue owner account." },
       { property: "og:title", content: "Create Owner Account — TurfPass Admin" },
       { property: "og:description", content: "One-time setup for the TurfPass venue owner account." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { name: "robots", content: "noindex" },
     ],
   }),

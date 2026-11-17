@@ -21,6 +21,8 @@ export const Route = createFileRoute("/admin")({
       { name: "description", content: "Secure venue owner dashboard: analytics, bookings and gate activity." },
       { property: "og:title", content: "Admin Dashboard — TurfPass" },
       { property: "og:description", content: "Secure venue owner dashboard: analytics, bookings and gate activity." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -111,7 +113,7 @@ function AdminChrome() {
             <Link
               key={t.to}
               to={t.to}
-              activeOptions={t.exact ? { exact: true } : undefined}
+              {...(t.exact ? { activeOptions: { exact: true } } : {})}
               className="-mb-px border-b-2 border-transparent px-3 py-2.5 whitespace-nowrap text-muted-foreground transition hover:text-foreground"
               activeProps={{ className: "border-accent font-medium text-foreground" }}
             >

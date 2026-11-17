@@ -42,7 +42,7 @@ function Index() {
       <main className="mx-auto max-w-6xl px-4 pb-16 pt-7 sm:px-6 sm:pt-10">
         <section className="relative isolate min-h-64 overflow-hidden rounded-xl bg-foreground sm:min-h-80">
           <img src={turfTwilight} alt="Floodlit football turf at dusk" width={1536} height={1024} className="absolute inset-0 -z-20 h-full w-full object-cover" />
-          <div className="absolute inset-0 -z-10 bg-hero-shade" />
+          <div className="absolute inset-0 -z-10 hero-shade" />
           <div className="flex min-h-64 max-w-2xl flex-col justify-end p-6 text-primary-foreground sm:min-h-80 sm:p-10">
             <p className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase text-hero-kicker"><span className="h-2 w-2 rounded-full bg-success" /> Your next game starts here</p>
             <h1 className="max-w-xl text-3xl font-semibold leading-tight sm:text-5xl">Find your field.<br />Bring your A-game.</h1>

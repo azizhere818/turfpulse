@@ -14,6 +14,8 @@ export const Route = createFileRoute("/admin/login")({
       { name: "description", content: "Sign in to the TurfPass venue owner dashboard." },
       { property: "og:title", content: "Admin Sign In — TurfPass" },
       { property: "og:description", content: "Sign in to the TurfPass venue owner dashboard." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { name: "robots", content: "noindex" },
     ],
   }),

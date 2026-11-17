@@ -30,6 +30,8 @@ export const Route = createFileRoute("/admin/")({
       { name: "description", content: "Revenue, bookings and check-in analytics for your venues." },
       { property: "og:title", content: "Overview & Analytics — TurfPass Admin" },
       { property: "og:description", content: "Revenue, bookings and check-in analytics for your venues." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { name: "robots", content: "noindex" },
     ],
   }),

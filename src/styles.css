@@ -38,6 +38,9 @@
   --color-ring-offset-background: var(--background);
   --shadow-soft: var(--shadow-soft);
   --shadow-bar: var(--shadow-bar);
+  --shadow-card-hover: var(--shadow-card-hover);
+  --color-hero-kicker: var(--hero-kicker);
+  --color-hero-copy: var(--hero-copy);
 }
 
 :root {
@@ -81,4 +84,8 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
+}
+
+@utility hero-shade {
+  background-image: var(--hero-shade);
 }

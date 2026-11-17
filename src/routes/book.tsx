@@ -15,6 +15,8 @@ export const Route = createFileRoute("/book")({
       { name: "description", content: "Pick a date, time and pitch to reserve your turf." },
       { property: "og:title", content: "Book a slot — TurfPass" },
       { property: "og:description", content: "Pick a date, time and pitch to reserve your turf." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   ssr: false,
