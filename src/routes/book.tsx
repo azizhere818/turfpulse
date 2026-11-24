@@ -4,16 +4,18 @@ import { useMemo, useState } from "react";
 import { z } from "zod";
 import { ArrowLeft, MapPin, Minus, Plus } from "lucide-react";
 import { Header } from "@/components/Header";
+import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { formatHour, formatINR, totalPrice, venueQuery } from "@/lib/turf";
+import turfDaylight from "@/assets/venues/turf-daylight.jpg";
 
 export const Route = createFileRoute("/book")({
   validateSearch: z.object({ venue_id: z.string().uuid() }),
   head: () => ({
     meta: [
-      { title: "Book a slot — TurfPass" },
+      { title: "Book a slot — TurfPulse" },
       { name: "description", content: "Pick a date, time and pitch to reserve your turf." },
-      { property: "og:title", content: "Book a slot — TurfPass" },
+      { property: "og:title", content: "Book a slot — TurfPulse" },
       { property: "og:description", content: "Pick a date, time and pitch to reserve your turf." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -53,7 +55,7 @@ const todayISO = () => {
 };
 
 const field =
-  "h-11 w-full rounded-lg border bg-card px-3 text-sm outline-none transition focus:border-accent focus:ring-2 focus:ring-ring/20";
+  "h-11 w-full rounded-md border bg-card px-3 text-sm outline-none transition focus:border-accent focus:ring-2 focus:ring-ring/20";
 
 function BookPage() {
   const { venue_id } = Route.useSearch();
@@ -129,16 +131,21 @@ function BookPage() {
   return (
     <div className="min-h-screen pb-28 sm:pb-12">
       <Header />
-      <main className="mx-auto max-w-xl px-4 pt-6">
+      <main className="mx-auto max-w-2xl px-4 pt-6 sm:pt-8">
         <Link to="/" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-4 w-4" /> All venues
         </Link>
 
-        <div className="mt-4 rounded-xl border bg-card shadow-soft">
-          <div className="border-b p-5">
-            <h1 className="text-xl font-semibold tracking-tight">{venue.name}</h1>
-            <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
-              <MapPin className="h-3.5 w-3.5" /> {venue.address}
+        <div className="mt-4 overflow-hidden rounded-lg border bg-card shadow-soft">
+          <div className="relative isolate flex min-h-52 flex-col justify-end overflow-hidden bg-primary px-5 py-6 sm:min-h-64 sm:px-8 sm:py-8">
+            <img src={turfDaylight} alt="A bright, green football turf" width={1536} height={1024} className="absolute inset-0 -z-20 h-full w-full object-cover" />
+            <div className="absolute inset-0 -z-10 hero-shade" />
+            <p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase text-hero-kicker">
+              <span className="h-2 w-2 bg-success" /> Book your game
+            </p>
+            <h1 className="text-2xl font-semibold leading-tight text-primary-foreground sm:text-3xl">{venue.name}</h1>
+            <p className="mt-2 flex items-center gap-1.5 text-sm text-hero-copy">
+              <MapPin className="h-4 w-4 shrink-0" /> <span>{venue.address}</span>
             </p>
           </div>
 
@@ -178,7 +185,7 @@ function BookPage() {
                     return (
                       <button key={s.h} type="button" disabled={s.disabled}
                         onClick={() => { setStart(s.h); setDuration((d) => Math.min(d, venue.close_hour - s.h)); }}
-                        className={`h-10 rounded-lg border text-xs font-medium transition disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground/50 disabled:line-through ${
+                        className={`h-10 rounded-md border text-xs font-medium transition disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground/50 disabled:line-through ${
                           s.h === start ? "border-primary bg-primary text-primary-foreground"
                           : inRange ? "border-primary/40 bg-secondary" : "bg-card hover:border-foreground/30"}`}>
                         {formatHour(s.h)}
@@ -189,7 +196,7 @@ function BookPage() {
               </Input>
 
               <Input label="Duration">
-                <div className="flex h-11 items-center justify-between rounded-lg border bg-card px-1.5">
+                <div className="flex h-11 items-center justify-between rounded-md border bg-card px-1.5">
                   <button type="button" aria-label="Decrease duration" disabled={duration <= 1}
                     onClick={() => setDuration((d) => d - 1)}
                     className="grid h-8 w-8 place-items-center rounded-md hover:bg-muted disabled:opacity-40">
@@ -208,7 +215,7 @@ function BookPage() {
               </Input>
             </Section>
 
-            <div className="rounded-lg bg-muted p-4 text-sm">
+            <div className="rounded-md bg-muted p-4 text-sm">
               <div className="flex justify-between text-muted-foreground">
                 <span>{formatINR(rate)} × {duration} hr{duration > 1 ? "s" : ""}</span>
                 <span className="font-mono">{formatINR(total)}</span>
@@ -220,10 +227,10 @@ function BookPage() {
 
             {errors.form && <p className="text-sm text-destructive">{errors.form}</p>}
 
-            <button onClick={submit} disabled={submitting}
-              className="hidden h-11 w-full rounded-lg bg-primary text-sm font-medium text-primary-foreground transition hover:opacity-90 disabled:opacity-60 sm:block">
+            <Button onClick={submit} disabled={submitting}
+              className="hidden h-11 w-full rounded-md sm:inline-flex">
               {submitting ? "Booking…" : "Confirm & Book Field"}
-            </button>
+            </Button>
           </div>
         </div>
       </main>
@@ -234,10 +241,10 @@ function BookPage() {
             <p className="text-xs text-muted-foreground">Total</p>
             <p className="font-mono font-semibold">{formatINR(total)}</p>
           </div>
-          <button onClick={submit} disabled={submitting}
-            className="h-11 flex-1 rounded-lg bg-primary text-sm font-medium text-primary-foreground disabled:opacity-60">
+          <Button onClick={submit} disabled={submitting}
+            className="h-11 flex-1 rounded-md">
             {submitting ? "Booking…" : "Confirm & Book Field"}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

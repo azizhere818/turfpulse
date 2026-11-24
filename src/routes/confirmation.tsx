@@ -5,15 +5,17 @@ import { useRef } from "react";
 import { z } from "zod";
 import { CheckCircle2, Download } from "lucide-react";
 import { Header } from "@/components/Header";
+import { Button } from "@/components/ui/button";
 import { bookingQuery, formatINR, formatTime } from "@/lib/turf";
+import turfTwilight from "@/assets/venues/turf-twilight.jpg";
 
 export const Route = createFileRoute("/confirmation")({
   validateSearch: z.object({ booking_id: z.string().uuid() }),
   head: () => ({
     meta: [
-      { title: "Your QR pass — TurfPass" },
+      { title: "Your QR pass — TurfPulse" },
       { name: "description", content: "Your booking confirmation and venue entry QR pass." },
-      { property: "og:title", content: "Your QR pass — TurfPass" },
+      { property: "og:title", content: "Your QR pass — TurfPulse" },
       { property: "og:description", content: "Your booking confirmation and venue entry QR pass." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -62,17 +64,21 @@ function Confirmation() {
   return (
     <div className="min-h-screen pb-12">
       <Header />
-      <main className="mx-auto max-w-md px-4 pt-8">
-        <div className="text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-success-soft px-3 py-1 text-xs font-medium text-success">
-            <CheckCircle2 className="h-3.5 w-3.5" /> Booking Confirmed 🎉
+      <main className="mx-auto max-w-md px-4 pt-6 sm:pt-8">
+        <section className="relative isolate flex min-h-52 flex-col justify-end overflow-hidden rounded-lg bg-primary px-5 py-6 sm:min-h-60 sm:px-7 sm:py-7">
+          <img src={turfTwilight} alt="Football turf under the evening lights" width={1536} height={1024} className="absolute inset-0 -z-20 h-full w-full object-cover" />
+          <div className="absolute inset-0 -z-10 hero-shade" />
+          <span className="mb-3 inline-flex w-fit items-center gap-1.5 rounded-sm bg-success-soft px-2.5 py-1 text-xs font-semibold text-success">
+            <CheckCircle2 className="h-3.5 w-3.5" /> Booking confirmed
           </span>
-          <h1 className="mt-3 text-2xl font-semibold tracking-tight">You're all set</h1>
-        </div>
+          <h1 className="text-2xl font-semibold leading-tight text-primary-foreground">You're all set</h1>
+          <p className="mt-1 text-base font-medium text-hero-copy">{b.venue_name}</p>
+          <p className="mt-1 text-sm text-hero-copy">{b.venue_address}</p>
+        </section>
 
-        <div className="mt-6 overflow-hidden rounded-xl border bg-card shadow-soft">
+        <div className="mt-4 overflow-hidden rounded-lg border bg-card shadow-soft">
           <div className="flex flex-col items-center border-b border-dashed p-6">
-            <div ref={qrRef} className="rounded-lg border bg-card p-3">
+            <div ref={qrRef} className="rounded-md border bg-card p-3">
               <QRCodeCanvas value={b.qr_token_hash} size={200} level="M" marginSize={1} />
             </div>
             <p className="mt-4 max-w-xs text-center text-xs text-muted-foreground">
@@ -101,13 +107,12 @@ function Confirmation() {
         </div>
 
         <div className="mt-5 grid gap-2">
-          <button onClick={download}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-primary text-sm font-medium text-primary-foreground transition hover:opacity-90">
+          <Button onClick={download} className="h-11 rounded-md">
             <Download className="h-4 w-4" /> Download Pass / Save QR
-          </button>
-          <Link to="/" className="inline-flex h-11 items-center justify-center rounded-lg border bg-card text-sm font-medium transition hover:bg-muted">
-            Back to Home
-          </Link>
+          </Button>
+          <Button asChild variant="outline" className="h-11 rounded-md">
+            <Link to="/">Back to Home</Link>
+          </Button>
         </div>
       </main>
     </div>
@@ -118,7 +123,7 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="flex items-start justify-between gap-4 px-5 py-3">
       <dt className="text-muted-foreground">{label}</dt>
-      <dd className="text-right">{value}</dd>
+      <dd className="min-w-0 break-words text-right">{value}</dd>
     </div>
   );
 }
