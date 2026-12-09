@@ -1,16 +1,18 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { ArrowLeft, MapPin, Minus, Plus } from "lucide-react";
 import { Header } from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { formatHour, formatINR, totalPrice, venueQuery } from "@/lib/turf";
+import { createRazorpayOrder, verifyRazorpayPayment } from "@/lib/razorpay.functions";
 import turfDaylight from "@/assets/venues/turf-daylight.jpg";
 
 export const Route = createFileRoute("/book")({
-  validateSearch: z.object({ venue_id: z.string().uuid() }),
+  validateSearch: z.object({ venue_id: z.string().uuid(), booking_id: z.string().uuid().optional() }),
   head: () => ({
     meta: [
       { title: "Book a slot — TurfPulse" },
@@ -57,10 +59,62 @@ const todayISO = () => {
 const field =
   "h-11 w-full rounded-md border bg-card px-3 text-sm outline-none transition focus:border-accent focus:ring-2 focus:ring-ring/20";
 
+type CheckoutResponse = {
+  razorpay_order_id: string;
+  razorpay_payment_id: string;
+  razorpay_signature: string;
+};
+
+type CheckoutError = { error?: { description?: string } };
+
+type CheckoutInstance = {
+  open: () => void;
+  on: (event: "payment.failed", handler: (response: CheckoutError) => void) => void;
+};
+
+type CheckoutOptions = {
+  key: string;
+  order_id: string;
+  amount: number;
+  currency: string;
+  name: string;
+  description: string;
+  prefill: { name: string; email: string; contact: string };
+  handler: (response: CheckoutResponse) => void | Promise<void>;
+  modal: { ondismiss: () => void };
+};
+
+type CheckoutConstructor = new (options: CheckoutOptions) => CheckoutInstance;
+
+declare global {
+  interface Window {
+    Razorpay?: CheckoutConstructor;
+  }
+}
+
+function loadRazorpayCheckout() {
+  const src = "https://checkout.razorpay.com/v1/checkout.js";
+  if (window.Razorpay) return Promise.resolve();
+
+  return new Promise<void>((resolve, reject) => {
+    const existing = document.querySelector<HTMLScriptElement>(`script[src="${src}"]`);
+    const script = existing ?? document.createElement("script");
+    script.addEventListener("load", () => resolve(), { once: true });
+    script.addEventListener("error", () => reject(new Error("Secure checkout couldn't load. Check your connection and try again.")), { once: true });
+    if (!existing) {
+      script.src = src;
+      script.async = true;
+      document.body.appendChild(script);
+    }
+  });
+}
+
 function BookPage() {
-  const { venue_id } = Route.useSearch();
+  const { venue_id, booking_id } = Route.useSearch();
   const { data: venue } = useSuspenseQuery(venueQuery(venue_id));
   const navigate = useNavigate();
+  const createOrder = useServerFn(createRazorpayOrder);
+  const verifyPayment = useServerFn(verifyRazorpayPayment);
 
   const [form, setForm] = useState({ full_name: "", email: "", phone: "" });
   const [date, setDate] = useState(todayISO());
@@ -69,6 +123,11 @@ function BookPage() {
   const [duration, setDuration] = useState(1);
   const [errors, setErrors] = useState<Errs>({});
   const [submitting, setSubmitting] = useState(false);
+  const [pendingBookingId, setPendingBookingId] = useState<string | null>(booking_id ?? null);
+
+  useEffect(() => {
+    setPendingBookingId(booking_id ?? null);
+  }, [booking_id]);
 
   const { data: booked = [] } = useQuery({
     queryKey: ["booked", venue_id, pitch, date],
@@ -100,7 +159,71 @@ function BookPage() {
     start === null || slots.filter((s) => s.h >= start && s.h < start + duration).every((s) => !s.disabled);
   const total = totalPrice(rate, duration);
 
+  const openCheckout = async (bookingId: string) => {
+    setSubmitting(true);
+    setErrors({});
+    try {
+      await loadRazorpayCheckout();
+      const order = await createOrder({ data: { booking_id: bookingId } });
+      if (!window.Razorpay) throw new Error("Secure checkout couldn't load. Please try again.");
+
+      const checkout = new window.Razorpay({
+        key: order.key_id,
+        order_id: order.order_id,
+        amount: order.amount,
+        currency: order.currency,
+        name: "TurfPass",
+        description: `${venue.name} booking`,
+        prefill: { name: form.full_name, email: form.email, contact: form.phone },
+        handler: async (response) => {
+          setSubmitting(true);
+          setErrors({});
+          try {
+            const result = await verifyPayment({
+              data: {
+                booking_id: bookingId,
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+              },
+            });
+            if (!result.confirmed) {
+              setErrors({ form: result.message ?? "Payment is still being verified. Please try again shortly." });
+              return;
+            }
+            await navigate({ to: "/confirmation", search: { booking_id: bookingId } });
+          } catch (error) {
+            setErrors({ form: error instanceof Error ? error.message : "We couldn't confirm your payment. Please try again." });
+          } finally {
+            setSubmitting(false);
+          }
+        },
+        modal: {
+          ondismiss: () => {
+            setSubmitting(false);
+            setErrors({ form: "Your slot is held for 10 minutes from your first payment attempt. You can reopen checkout to finish." });
+          },
+        },
+      });
+      checkout.on("payment.failed", (response) => {
+        setSubmitting(false);
+        setErrors({ form: response.error?.description ?? "Payment wasn't completed. You can try again while the slot is held." });
+      });
+      checkout.open();
+      setSubmitting(false);
+    } catch (error) {
+      setSubmitting(false);
+      setErrors({ form: error instanceof Error ? error.message : "Couldn't start checkout. Please try again." });
+    }
+  };
+
   const submit = async () => {
+    const existingBookingId = booking_id ?? pendingBookingId;
+    if (existingBookingId) {
+      await openCheckout(existingBookingId);
+      return;
+    }
+
     const parsed = schema.safeParse(form);
     const errs: Errs = {};
     if (!parsed.success) parsed.error.issues.forEach((i) => (errs[String(i.path[0]) as keyof Errs] = i.message));
@@ -120,12 +243,14 @@ function BookPage() {
       _start_hour: start,
       _duration: duration,
     });
-    setSubmitting(false);
     if (error || !data) {
+      setSubmitting(false);
       setErrors({ form: error?.message ?? "Booking failed, please try again." });
       return;
     }
-    navigate({ to: "/confirmation", search: { booking_id: data } });
+    setPendingBookingId(data);
+    await navigate({ to: "/book", search: { venue_id: venue.id, booking_id: data } });
+    await openCheckout(data);
   };
 
   return (
@@ -150,17 +275,25 @@ function BookPage() {
           </div>
 
           <div className="space-y-6 p-5">
+            {(booking_id || pendingBookingId) && (
+              <p className="rounded-md border border-success/30 bg-success-soft px-4 py-3 text-sm text-success">
+                Your slot is on a 10-minute hold. Complete payment before the hold expires.
+              </p>
+            )}
             <Section title="Your details">
               <Input label="Full name" error={errors.full_name}>
                 <input className={field} value={form.full_name} autoComplete="name"
+                  disabled={Boolean(booking_id || pendingBookingId)}
                   onChange={(e) => setForm({ ...form, full_name: e.target.value })} />
               </Input>
               <Input label="Email address" error={errors.email}>
                 <input className={field} type="email" value={form.email} autoComplete="email"
+                  disabled={Boolean(booking_id || pendingBookingId)}
                   onChange={(e) => setForm({ ...form, email: e.target.value })} />
               </Input>
               <Input label="Phone number" error={errors.phone}>
                 <input className={field} type="tel" value={form.phone} autoComplete="tel" placeholder="+91 98765 43210"
+                  disabled={Boolean(booking_id || pendingBookingId)}
                   onChange={(e) => setForm({ ...form, phone: e.target.value })} />
               </Input>
             </Section>
@@ -169,10 +302,11 @@ function BookPage() {
               <div className="grid grid-cols-2 gap-3">
                 <Input label="Date">
                   <input className={field} type="date" min={todayISO()} value={date}
+                    disabled={Boolean(booking_id || pendingBookingId)}
                     onChange={(e) => { setDate(e.target.value); setStart(null); }} />
                 </Input>
                 <Input label="Court / Pitch">
-                  <select className={field} value={pitch} onChange={(e) => { setPitch(e.target.value); setStart(null); }}>
+                  <select className={field} value={pitch} disabled={Boolean(booking_id || pendingBookingId)} onChange={(e) => { setPitch(e.target.value); setStart(null); }}>
                     {venue.pitches.map((p) => <option key={p}>{p}</option>)}
                   </select>
                 </Input>
@@ -183,7 +317,7 @@ function BookPage() {
                   {slots.map((s) => {
                     const inRange = start !== null && s.h >= start && s.h < start + duration;
                     return (
-                      <button key={s.h} type="button" disabled={s.disabled}
+                      <button key={s.h} type="button" disabled={s.disabled || Boolean(booking_id || pendingBookingId)}
                         onClick={() => { setStart(s.h); setDuration((d) => Math.min(d, venue.close_hour - s.h)); }}
                         className={`h-10 rounded-md border text-xs font-medium transition disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground/50 disabled:line-through ${
                           s.h === start ? "border-primary bg-primary text-primary-foreground"
@@ -197,7 +331,7 @@ function BookPage() {
 
               <Input label="Duration">
                 <div className="flex h-11 items-center justify-between rounded-md border bg-card px-1.5">
-                  <button type="button" aria-label="Decrease duration" disabled={duration <= 1}
+                  <button type="button" aria-label="Decrease duration" disabled={duration <= 1 || Boolean(booking_id || pendingBookingId)}
                     onClick={() => setDuration((d) => d - 1)}
                     className="grid h-8 w-8 place-items-center rounded-md hover:bg-muted disabled:opacity-40">
                     <Minus className="h-4 w-4" />
@@ -206,7 +340,7 @@ function BookPage() {
                     {duration} hr{duration > 1 ? "s" : ""}
                     {start !== null && <span className="text-muted-foreground"> · until {formatHour(start + duration)}</span>}
                   </span>
-                  <button type="button" aria-label="Increase duration" disabled={duration >= maxDuration}
+                  <button type="button" aria-label="Increase duration" disabled={duration >= maxDuration || Boolean(booking_id || pendingBookingId)}
                     onClick={() => setDuration((d) => d + 1)}
                     className="grid h-8 w-8 place-items-center rounded-md hover:bg-muted disabled:opacity-40">
                     <Plus className="h-4 w-4" />
@@ -229,8 +363,17 @@ function BookPage() {
 
             <Button onClick={submit} disabled={submitting}
               className="hidden h-11 w-full rounded-md sm:inline-flex">
-              {submitting ? "Booking…" : "Confirm & Book Field"}
+              {submitting ? "Opening secure checkout…" : booking_id || pendingBookingId ? "Continue to payment" : "Pay & Book Field"}
             </Button>
+            {(booking_id || pendingBookingId) && (
+              <Button variant="ghost" onClick={() => {
+                setPendingBookingId(null);
+                setErrors({});
+                void navigate({ to: "/book", search: { venue_id: venue.id } });
+              }} className="w-full">
+                Choose another time
+              </Button>
+            )}
           </div>
         </div>
       </main>
@@ -243,7 +386,7 @@ function BookPage() {
           </div>
           <Button onClick={submit} disabled={submitting}
             className="h-11 flex-1 rounded-md">
-            {submitting ? "Booking…" : "Confirm & Book Field"}
+            {submitting ? "Opening checkout…" : booking_id || pendingBookingId ? "Continue to payment" : "Pay & Book Field"}
           </Button>
         </div>
       </div>

@@ -20,24 +20,31 @@ export type Database = {
           created_at: string
           customer_id: string
           end_time: string
+          expires_at: string | null
           id: string
           payment_status: string
           pitch: string
           qr_token_hash: string
+          razorpay_order_id: string | null
+          razorpay_payment_id: string | null
           start_time: string
           status: string
           total_amount: number
           venue_id: string
         }
+        ComputedFields: never
         Insert: {
           booking_date: string
           created_at?: string
           customer_id: string
           end_time: string
+          expires_at?: string | null
           id?: string
           payment_status?: string
           pitch: string
           qr_token_hash: string
+          razorpay_order_id?: string | null
+          razorpay_payment_id?: string | null
           start_time: string
           status?: string
           total_amount: number
@@ -48,10 +55,13 @@ export type Database = {
           created_at?: string
           customer_id?: string
           end_time?: string
+          expires_at?: string | null
           id?: string
           payment_status?: string
           pitch?: string
           qr_token_hash?: string
+          razorpay_order_id?: string | null
+          razorpay_payment_id?: string | null
           start_time?: string
           status?: string
           total_amount?: number
@@ -82,6 +92,7 @@ export type Database = {
           id: string
           phone_number: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -106,6 +117,7 @@ export type Database = {
           status: string
           venue_id: string
         }
+        ComputedFields: never
         Insert: {
           booking_id?: string | null
           id?: string
@@ -143,6 +155,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -160,6 +173,7 @@ export type Database = {
           user_id: string
           venue_id: string
         }
+        ComputedFields: never
         Insert: {
           user_id: string
           venue_id: string
@@ -190,6 +204,7 @@ export type Database = {
           operating_hours: string
           pitches: string[]
         }
+        ComputedFields: never
         Insert: {
           address: string
           close_hour?: number
@@ -219,10 +234,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      admin_overview: { Args: never; Returns: Json }
+      admin_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_set_booking_status: {
         Args: { _id: string; _status: string }
         Returns: undefined
+      }
+      confirm_razorpay_booking: {
+        Args: { _booking_id: string; _order_id: string; _payment_id: string }
+        Returns: boolean
       }
       create_booking: {
         Args: {
@@ -262,11 +281,26 @@ export type Database = {
           venue_name: string
         }[]
       }
+      get_razorpay_booking_state: {
+        Args: { _id: string }
+        Returns: {
+          expires_at: string
+          id: string
+          payment_status: string
+          razorpay_order_id: string
+          status: string
+          total_amount: number
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
+        Returns: boolean
+      }
+      link_razorpay_order: {
+        Args: { _booking_id: string; _order_id: string }
         Returns: boolean
       }
       manages_venue: { Args: { _venue_id: string }; Returns: boolean }

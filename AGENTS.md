@@ -8,3 +8,6 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Payment integration
+- Keep payment credentials and verification in TanStack Start server functions; use the existing server runtime instead of adding Supabase Edge Functions, because this project runs on TanStack Start.
