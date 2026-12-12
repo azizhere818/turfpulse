@@ -11,3 +11,6 @@
 
 ## Payment integration
 - Keep payment credentials and verification in TanStack Start server functions; use the existing server runtime instead of adding Supabase Edge Functions, because this project runs on TanStack Start.
+
+## Database provider
+- Use only the owner's external Supabase project for app data and authentication; never route app queries or auth through Lovable Cloud, because the owner requires one external source of truth.
